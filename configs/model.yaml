@@ -1,0 +1,12 @@
+autoencoder:
+  latent_dim: 128
+patchcore:
+  backbone: resnet50
+  coreset_sampling_ratio: 0.1
+  faiss_on_gpu: true
+  layers:
+  - layer2
+  - layer3
+vit:
+  backbone: vit_base_patch16_224
+  pretrained: true

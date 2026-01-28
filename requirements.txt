@@ -1,0 +1,30 @@
+# Core ML Framework
+torch
+torchvision
+
+# Experiment Tracking & Config
+mlflow
+omegaconf
+pyyaml
+
+# Computer Vision Backbones
+timm
+
+# Efficient Similarity Search (Critical for PatchCore)
+faiss-cpu 
+# Note: Use 'faiss-gpu' if you are on Linux/WSL with CUDA for faster inference. 
+# faiss-cpu is safer for broad compatibility.
+
+# Data Processing & Math
+numpy
+pandas
+opencv-python
+scikit-learn
+
+# Visualization & Progress
+matplotlib
+seaborn
+tqdm
+
+# Metrics (Critical for Pixel AUROC)
+torchmetrics

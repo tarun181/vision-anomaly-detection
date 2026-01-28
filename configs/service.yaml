@@ -1,0 +1,12 @@
+model:
+  name: "PatchCore_ResNet50"
+  category: "bottle"
+  backbone: "resnet50"
+  memory_bank_path: "./model_artifacts/memory_bank.pt"
+  input_size: 224
+  # Empirically determined threshold for "bottle" (Update based on your evaluation)
+  anomaly_threshold: 0.6
+
+server:
+  host: "0.0.0.0"
+  port: 10000
