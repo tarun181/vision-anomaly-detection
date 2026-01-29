@@ -1,9 +1,11 @@
 import os
 import glob
 import torch
+import yaml
 from PIL import Image
-from torch.utils.data import Dataset, DataLoader, random_split
-from omegaconf import DictConfig
+from pathlib import Path
+from src.utils.common import get_categories
+from torch.utils.data import Dataset, DataLoader, random_split, ConcatDataset
 from src.preprocessing.transforms import get_transforms
 
 
@@ -67,41 +69,67 @@ class MVTecDataset(Dataset):
             "path": img_path
         }
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "config" / "data.yaml"
 
-def get_dataloaders(cfg: DictConfig, category: str):
+with open(CONFIG_PATH, "r") as f:
+    config = yaml.safe_load(f)
+
+
+def get_dataloaders():
     """
     Now accepts 'category' explicitly to support looping in main.py
     """
-    train_tf, test_tf, mask_tf = get_transforms(cfg)
+    train_tf, test_tf, mask_tf = get_transforms()
 
-    # 1. Full Train Set
-    full_train = MVTecDataset(
-        root_dir=cfg.dataset_path,
-        category=category,
-        transform=train_tf,
-        mode="train"
-    )
+    batch_size = config["batch_size"]
+    num_workers = config["num_workers"]
 
-    # 2. Validation Split
-    val_size = int(len(full_train) * cfg.validation_split)
-    train_size = len(full_train) - val_size
-    train_dataset, val_dataset = random_split(
-        full_train, [train_size, val_size],
-        generator=torch.Generator().manual_seed(42)
-    )
+    categories = get_categories()
+    print(f"Loading data for categories: {categories}")
 
-    # 3. Test Set
-    test_dataset = MVTecDataset(
-        root_dir=cfg.dataset_path,
-        category=category,
-        transform=test_tf,
-        mask_transform=mask_tf,
-        mode="test"
-    )
+    all_train_datasets = []
+    all_val_datasets = []
+    all_test_datasets = []
 
-    # 4. Loaders
-    train_loader = DataLoader(train_dataset, batch_size=cfg.batch_size, shuffle=True, num_workers=cfg.num_workers)
-    val_loader = DataLoader(val_dataset, batch_size=cfg.batch_size, shuffle=False, num_workers=cfg.num_workers)
-    test_loader = DataLoader(test_dataset, batch_size=cfg.batch_size, shuffle=False, num_workers=cfg.num_workers)
+    for category in categories:
+        full_train = MVTecDataset(
+            root_dir=config["dataset_path"],
+            category=category,
+            transform=train_tf,
+            mode="train"
+        )
+
+        val_size = int(len(full_train) * config["validation_split"])
+        train_size = len(full_train) - val_size
+
+        train_ds, val_ds = random_split(
+            full_train, [train_size, val_size],
+            generator=torch.Generator().manual_seed(42)
+        )
+
+        all_train_datasets.append(train_ds)
+        all_val_datasets.append(val_ds)
+
+        all_test_datasets.append(
+            MVTecDataset(
+                root_dir=config["dataset_path"],
+                category=category,
+                transform=test_tf,
+                mask_transform=mask_tf,
+                mode="test"
+            )
+        )
+
+    unified_train_ds = ConcatDataset(all_train_datasets)
+    unified_val_ds = ConcatDataset(all_val_datasets)
+    unified_test_ds = ConcatDataset(all_test_datasets)
+
+    print(f"Unified Data Loaded: Train={len(unified_train_ds)}, Val={len(unified_val_ds)}, Test={len(unified_test_ds)}")
+
+    # 5. Create Loaders
+    train_loader = DataLoader(unified_train_ds, batch_size=batch_size, shuffle=True, num_workers=num_workers)
+    val_loader = DataLoader(unified_val_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers)
+    test_loader = DataLoader(unified_test_ds, batch_size=batch_size, shuffle=False, num_workers=num_workers)
 
     return train_loader, val_loader, test_loader

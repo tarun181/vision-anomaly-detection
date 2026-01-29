@@ -1,4 +1,3 @@
-device: cuda
 learning_rate: 0.001
 num_epochs: 40
 project_name: MVTec_Anomaly_Detection_System

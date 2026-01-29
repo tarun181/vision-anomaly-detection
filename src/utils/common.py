@@ -1,31 +1,24 @@
 import os
-import torch
-import numpy as np
-import random
-from omegaconf import OmegaConf
+from pathlib import Path
+import yaml
 
-def setup_reproducibility(seed):
-    torch.manual_seed(seed)
-    torch.cuda.manual_seed_all(seed)
-    np.random.seed(seed)
-    random.seed(seed)
-    torch.backends.cudnn.deterministic = True
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "config" / "data.yaml"
 
-def load_config(config_path):
-    conf = OmegaConf.load(config_path)
-    return conf
+with open(CONFIG_PATH, "r") as f:
+    config = yaml.safe_load(f)
 
-def get_categories(cfg):
+def get_categories():
     """
     Returns a list of categories to process.
     If cfg.categories == 'all', scans dataset_path for subdirectories.
     """
-    if cfg.categories == "all":
+    if config["categories"] == "all":
         # Scan folder for directories only
-        p = cfg.dataset_path
+        p = config["dataset_path"]
         categories = [d for d in os.listdir(p) if os.path.isdir(os.path.join(p, d))]
         # Sort to ensure consistent order across runs
         return sorted(categories)
     else:
         # User provided a specific list in yaml
-        return cfg.categories
+        return config["categories"]

@@ -1,8 +1,15 @@
 import torchvision.transforms as T
-from omegaconf import DictConfig
+from pathlib import Path
+import yaml
 
 
-def get_transforms(cfg: DictConfig):
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "config" / "data.yaml"
+
+with open(CONFIG_PATH, "r") as f:
+    config = yaml.safe_load(f)
+
+def get_transforms():
     """
     Returns:
         train_transform: For training images (Resize, Normalize)
@@ -10,9 +17,9 @@ def get_transforms(cfg: DictConfig):
         mask_transform: For Ground Truth masks (Resize, No Normalize)
     """
 
-    mean = cfg.pixel_stats.mean
-    std = cfg.pixel_stats.std
-    size = cfg.image_size
+    mean = config["pixel_stats"]["mean"]
+    std = config["pixel_stats"]["std"]
+    size = config["image_size"]
 
     # 1. Base Image Transform (Resize + Normalize)
     # used for both Train and Test images

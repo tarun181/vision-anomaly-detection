@@ -7,6 +7,3 @@ patchcore:
   layers:
   - layer2
   - layer3
-vit:
-  backbone: vit_base_patch16_224
-  pretrained: true

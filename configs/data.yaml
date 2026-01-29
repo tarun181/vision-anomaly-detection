@@ -1,17 +1,17 @@
 # Data Configuration
-dataset_path: "./data/raw" 
+dataset_path: "./data/raw"
 
 # Strategy: 'all' scans the directory, or provide a list ["bottle", "cable"]
-categories: "all" 
+categories: "all"
 
 # Image Parameters
-image_size: 224             
+image_size: 224
 num_channels: 3
 
 # Loading Parameters
 batch_size: 32
 num_workers: 0
-validation_split: 0.1       
+validation_split: 0.1
 shuffle: True
 
 # Normalization (ImageNet Stats)
